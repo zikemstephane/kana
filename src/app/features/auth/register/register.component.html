@@ -1,0 +1,155 @@
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="auth-hero">
+      <div class="hero-graphic">
+        <i class="bi bi-globe-americas"></i>
+      </div>
+
+      <h1>Join Travel Management</h1>
+
+      <p>
+        Create your account and start managing your activities and bookings today.
+      </p>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <i class="bi bi-globe-americas"></i>
+      </div>
+
+      <h2>Create an Account</h2>
+
+      <p class="auth-subtitle">
+        Fill out the form below to register.
+      </p>
+
+      <div class="alert alert-error" *ngIf="error">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        {{ error }}
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input
+              class="form-control"
+              formControlName="first_name"
+              placeholder="John">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input
+              class="form-control"
+              formControlName="last_name"
+              placeholder="Doe">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Username *</label>
+
+          <input
+            class="form-control"
+            formControlName="username"
+            placeholder="john_doe"
+            [class.is-invalid]="f('username')?.invalid && f('username')?.touched">
+
+          <p class="form-error"
+             *ngIf="f('username')?.errors?.['required'] && f('username')?.touched">
+            This field is required
+          </p>
+
+          <p class="form-error"
+             *ngIf="f('username')?.errors?.['minlength'] && f('username')?.touched">
+            Minimum 3 characters
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+
+          <input
+            class="form-control"
+            formControlName="email"
+            type="email"
+            placeholder="john@example.com"
+            [class.is-invalid]="f('email')?.invalid && f('email')?.touched">
+
+          <p class="form-error"
+             *ngIf="f('email')?.invalid && f('email')?.touched">
+            Invalid email address
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Role</label>
+
+          <select class="form-control" formControlName="role_id">
+            <option [value]="null">
+              Select a role (optional)
+            </option>
+
+            <option *ngFor="let r of roles" [value]="r.id">
+              {{ r.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+
+          <input
+            class="form-control"
+            formControlName="password"
+            type="password"
+            placeholder="Minimum 8 characters"
+            [class.is-invalid]="f('password')?.invalid && f('password')?.touched">
+
+          <p class="form-error"
+             *ngIf="f('password')?.errors?.['minlength'] && f('password')?.touched">
+            Minimum 8 characters
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Confirm Password *</label>
+
+          <input
+            class="form-control"
+            formControlName="password2"
+            type="password"
+            placeholder="Repeat your password"
+            [class.is-invalid]="form.errors?.['mismatch'] && f('password2')?.touched">
+
+          <p class="form-error"
+             *ngIf="form.errors?.['mismatch'] && f('password2')?.touched">
+            Passwords do not match
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary w-full btn-lg"
+          [disabled]="loading">
+
+          <span *ngIf="loading" class="spinner-sm"></span>
+
+          {{ loading ? 'Creating Account...' : 'Create Account' }}
+
+        </button>
+      </form>
+
+      <p class="auth-link">
+        Already have an account?
+        <a routerLink="/auth/login">
+          Sign In
+        </a>
+      </p>
+    </div>
+  </div>
+</div>

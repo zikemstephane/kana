@@ -1,0 +1,147 @@
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-star-fill"></i> Reviews</h1>
+    <p>{{reviews.length}} review(s)</p>
+  </div>
+</div>
+
+<div class="tab-nav">
+  <button class="tab-btn" [class.active]="activeTab === 'all'" (click)="setTab('all')">
+    All reviews
+  </button>
+
+  <button class="tab-btn" [class.active]="activeTab === 'mine'" (click)="setTab('mine')">
+    My reviews
+  </button>
+
+  <button class="tab-btn"
+    [class.active]="activeTab === 'pending'"
+    (click)="setTab('pending')"
+    *ngIf="auth.isAdmin">
+
+    <i class="bi bi-hourglass-split"></i> Pending moderation
+  </button>
+</div>
+
+<div class="loading-overlay" *ngIf="loading">
+  <div class="spinner"></div>
+</div>
+
+<div class="reviews-grid" *ngIf="!loading && reviews.length > 0">
+
+  <div class="review-card"
+    *ngFor="let r of reviews"
+    [class.hidden-review]="!r.is_visible">
+
+    <div class="review-card-header">
+
+      <div class="reviewer-info">
+        <div class="reviewer-avatar">
+          {{(r.user_full_name || r.user_username)[0] | uppercase}}
+        </div>
+
+        <div>
+          <p class="reviewer-name">
+            {{r.user_full_name || r.user_username}}
+          </p>
+
+          <p class="review-date">
+            {{r.created_at | date:'dd MMM yyyy'}}
+          </p>
+        </div>
+      </div>
+
+      <div class="review-card-right">
+        <app-star-rating [rating]="r.rating" />
+
+        <span class="badge badge-success" *ngIf="r.is_visible">
+          Visible
+        </span>
+
+        <span class="badge badge-warning" *ngIf="!r.is_visible">
+          Pending
+        </span>
+      </div>
+
+    </div>
+
+    <div class="review-activity">
+      <a [routerLink]="['/activities', r.activity_slug]">
+        <i class="bi bi-activity"></i> {{r.activity_title}}
+      </a>
+    </div>
+
+    <p class="review-title" *ngIf="r.title">
+      {{r.title}}
+    </p>
+
+    <p class="review-comment">
+      {{r.comment}}
+    </p>
+
+    <!-- Actions (Admin) -->
+    <div class="review-actions" *ngIf="auth.isAdmin">
+
+      <button class="btn btn-success btn-sm"
+        *ngIf="!r.is_visible"
+        (click)="moderate(r.id, true)">
+
+        <i class="bi bi-check-circle"></i> Approve
+      </button>
+
+      <button class="btn btn-outline btn-sm"
+        *ngIf="r.is_visible"
+        (click)="moderate(r.id, false)">
+
+        <i class="bi bi-eye-slash"></i> Hide
+      </button>
+
+      <button class="btn btn-ghost btn-sm"
+        style="color:var(--error)"
+        (click)="confirmDelete(r.id)">
+
+        <i class="bi bi-trash"></i> Delete
+      </button>
+
+    </div>
+
+    <!-- Actions (User) -->
+    <div class="review-actions" *ngIf="!auth.isAdmin">
+
+      <button class="btn btn-ghost btn-sm"
+        style="color:var(--error)"
+        (click)="confirmDelete(r.id)">
+
+        <i class="bi bi-trash"></i> Delete
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+<div class="empty-state" *ngIf="!loading && reviews.length === 0">
+  <div class="empty-icon">
+    <i class="bi bi-star"></i>
+  </div>
+
+  <h3>No reviews</h3>
+
+  <p>
+    {{activeTab === 'pending'
+      ? 'No reviews pending moderation.'
+      : 'No reviews found.'}}
+  </p>
+</div>
+
+<app-confirm-modal
+  *ngIf="showDeleteModal"
+  title="Delete review"
+  message="Are you sure you want to delete this review?"
+  confirmLabel="Delete"
+  [danger]="true"
+  [loading]="deleteLoading"
+  (confirmed)="doDelete()"
+  (cancelled)="showDeleteModal = false"
+/>

@@ -1,0 +1,273 @@
+<div class="page-header">
+  <div>
+    <h1>
+      <i class="bi bi-hand-thumbs-up"></i>
+      Hello, {{ auth.currentUser()?.first_name || auth.currentUser()?.username }}!
+    </h1>
+    <p>Here's an overview of your activity on Travel Management</p>
+  </div>
+
+  <div class="header-actions">
+    <a routerLink="/activities" class="btn btn-outline">
+      <i class="bi bi-bicycle"></i>
+      Explore Activities
+    </a>
+
+    <a routerLink="/bookings" class="btn btn-primary">
+      <i class="bi bi-ticket-perforated"></i>
+      My Bookings
+    </a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid" *ngIf="stats">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#eaf4f1">
+      <i class="bi bi-ticket-perforated"></i>
+    </div>
+    <div class="stat-value">{{ stats.total_bookings }}</div>
+    <div class="stat-label">Total Bookings</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fffbeb">
+      <i class="bi bi-hourglass-split"></i>
+    </div>
+    <div class="stat-value">{{ stats.pending_bookings }}</div>
+    <div class="stat-label">Pending</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#ecfdf5">
+      <i class="bi bi-check-circle"></i>
+    </div>
+    <div class="stat-value">{{ stats.confirmed_bookings }}</div>
+    <div class="stat-label">Confirmed</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#eff6ff">
+      <i class="bi bi-flag"></i>
+    </div>
+    <div class="stat-value">{{ stats.completed_bookings }}</div>
+    <div class="stat-label">Completed</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#eaf4f1">
+      <i class="bi bi-cash-stack"></i>
+    </div>
+    <div class="stat-value">
+      {{ stats.total_spent | currency:'XAF':'symbol':'1.0-0' }}
+    </div>
+    <div class="stat-label">Total Spent</div>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+
+  <!-- Upcoming Bookings -->
+  <div class="card">
+    <div class="card-header">
+      <h3>
+        <i class="bi bi-calendar-event"></i>
+        Upcoming Bookings
+      </h3>
+
+      <a routerLink="/bookings" class="btn btn-ghost btn-sm">
+        View All
+        <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div *ngIf="upcomingBookings.length > 0; else noUpcoming">
+      <div *ngFor="let b of upcomingBookings" class="booking-row">
+
+        <div class="booking-row-info">
+          <p class="booking-row-title">
+            {{ b.activity_title }}
+          </p>
+
+          <p class="booking-row-meta">
+            <i class="bi bi-geo-alt"></i>
+            {{ b.city_name }}
+
+            ·
+
+            <i class="bi bi-calendar3"></i>
+            {{ b.schedule_date | date:'dd/MM/yyyy' }}
+
+            ·
+
+            {{ b.schedule_start_time }}
+          </p>
+        </div>
+
+        <div class="booking-row-right">
+          <span class="badge" [ngClass]="getStatusClass(b.status)">
+            {{ b.status_display }}
+          </span>
+
+          <span class="booking-price">
+            {{ b.total_price | currency:'XAF':'symbol':'1.0-0' }}
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <ng-template #noUpcoming>
+      <div class="empty-state small">
+        <i class="bi bi-calendar-x"></i>
+
+        <p>No upcoming bookings</p>
+
+        <a routerLink="/activities" class="btn btn-primary btn-sm">
+          Explore Activities
+        </a>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Featured Activities -->
+  <div class="card">
+    <div class="card-header">
+      <h3>
+        <i class="bi bi-stars"></i>
+        Featured Activities
+      </h3>
+
+      <a routerLink="/activities" class="btn btn-ghost btn-sm">
+        View All
+        <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="card-body" *ngIf="loading">
+      <div class="loading-overlay">
+        <div class="spinner"></div>
+      </div>
+    </div>
+
+    <div class="activity-mini-grid" *ngIf="!loading">
+      <a *ngFor="let a of featuredActivities"
+         [routerLink]="['/activities', a.slug]"
+         class="activity-mini-card">
+
+        <div class="activity-mini-img">
+          <img *ngIf="a.cover_image"
+               [src]="a.cover_image"
+               [alt]="a.title">
+
+          <span *ngIf="!a.cover_image">
+            <i class="bi bi-bicycle"></i>
+          </span>
+        </div>
+
+        <div class="activity-mini-info">
+          <p class="activity-mini-title">
+            {{ a.title }}
+          </p>
+
+          <p class="activity-mini-meta">
+            <i class="bi bi-geo-alt"></i>
+            {{ a.city_name }}
+
+            ·
+
+            <i class="bi bi-clock"></i>
+            {{ a.duration_hours }}h
+          </p>
+
+          <p class="activity-mini-price">
+            {{ a.base_price | currency:'XAF':'symbol':'1.0-0' }}
+          </p>
+        </div>
+
+      </a>
+    </div>
+  </div>
+
+  <!-- Admin: Pending reviews -->
+  <div class="card" *ngIf="auth.isAdmin && pendingReviews.length > 0">
+
+    <div class="card-header">
+      <h3>
+        <i class="bi bi-star"></i>
+        Reviews Pending Moderation
+      </h3>
+
+      <a routerLink="/reviews" class="btn btn-ghost btn-sm">
+        Manage
+        <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div *ngFor="let r of pendingReviews" class="review-row">
+
+      <div class="review-stars">
+        <span *ngFor="let s of [1,2,3,4,5]">
+          {{ s <= r.rating ? '★' : '☆' }}
+        </span>
+      </div>
+
+      <div class="review-content">
+        <p class="review-title">
+          {{ r.title || r.comment.slice(0,50) }}
+        </p>
+
+        <p class="review-meta">
+          By {{ r.user_full_name }} · {{ r.activity_title }}
+        </p>
+      </div>
+
+      <span class="badge badge-warning">
+        Pending
+      </span>
+
+    </div>
+  </div>
+
+  <!-- Admin: Pending bookings -->
+  <div class="card" *ngIf="auth.isAdmin && recentBookings.length > 0">
+
+    <div class="card-header">
+      <h3>
+        <i class="bi bi-ticket-perforated"></i>
+        Pending Bookings
+      </h3>
+
+      <a routerLink="/bookings" class="btn btn-ghost btn-sm">
+        Manage
+        <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Ref.</th>
+            <th>Activity</th>
+            <th>User</th>
+            <th>Travelers</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let b of recentBookings">
+            <td><code>{{ b.booking_reference }}</code></td>
+            <td>{{ b.activity_title }}</td>
+            <td>{{ b.user_full_name }}</td>
+            <td>{{ b.number_of_travelers }}</td>
+            <td>{{ b.total_price | currency:'XAF':'symbol':'1.0-0' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>

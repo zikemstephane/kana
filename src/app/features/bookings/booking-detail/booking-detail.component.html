@@ -1,0 +1,303 @@
+<div class="loading-overlay" *ngIf="loading">
+  <div class="spinner"></div>
+</div>
+
+<ng-container *ngIf="booking && !loading">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumbs">
+    <a routerLink="/bookings">Bookings</a>
+    <span class="sep">/</span>
+    <span>{{booking.booking_reference}}</span>
+  </div>
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+      <h1>
+        <i class="bi bi-ticket-perforated"></i>
+        Booking
+      </h1>
+
+      <p>
+        <code class="ref">{{booking.booking_reference}}</code>
+      </p>
+    </div>
+
+    <span class="badge badge-lg" [ngClass]="getStatusClass(booking.status)">
+      {{booking.status_display}}
+    </span>
+
+  </div>
+
+  <div class="detail-layout">
+
+    <!-- LEFT -->
+    <div class="detail-main">
+
+      <!-- Summary -->
+      <div class="card">
+
+        <div class="card-header">
+          <h3><i class="bi bi-card-list"></i> Summary</h3>
+        </div>
+
+        <div class="card-body">
+
+          <div class="info-grid">
+
+            <div class="info-item">
+              <span class="info-label">Activity</span>
+              <a [routerLink]="['/activities', booking.activity_slug]"
+                 class="info-value link">
+
+                {{booking.activity_title}}
+
+              </a>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label">City</span>
+              <span class="info-value">{{booking.city_name}}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label">Date</span>
+              <span class="info-value">
+                {{booking.schedule_date | date:'dd MMMM yyyy'}}
+              </span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label">Time</span>
+              <span class="info-value">{{booking.schedule_start_time}}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label">Travelers</span>
+              <span class="info-value">
+                {{booking.number_of_travelers}} person(s)
+              </span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label">Total</span>
+              <span class="info-value price">
+                {{booking.total_price | currency:'XAF':'symbol':'1.0-0'}}
+              </span>
+            </div>
+
+            <div class="info-item"
+                 *ngIf="booking.user_full_name && auth.isAdmin">
+
+              <span class="info-label">Booked by</span>
+              <span class="info-value">
+                {{booking.user_full_name}} ({{booking.user_username}})
+              </span>
+
+            </div>
+
+            <div class="info-item" *ngIf="booking.special_requests">
+
+              <span class="info-label">Special requests</span>
+              <span class="info-value">
+                {{booking.special_requests}}
+              </span>
+
+            </div>
+
+            <div class="info-item">
+
+              <span class="info-label">Created at</span>
+              <span class="info-value">
+                {{booking.created_at | date:'dd/MM/yyyy HH:mm'}}
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Payment -->
+      <div class="card mt-16" *ngIf="booking.payment">
+
+        <div class="card-header">
+          <h3><i class="bi bi-credit-card"></i> Payment</h3>
+        </div>
+
+        <div class="card-body">
+
+          <div class="info-grid">
+
+            <div class="info-item">
+              <span class="info-label">Method</span>
+              <span class="info-value">
+                {{booking.payment.method | uppercase}}
+              </span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label">Paid amount</span>
+              <span class="info-value price">
+                {{booking.payment.amount_paid | currency:'XAF':'symbol':'1.0-0'}}
+              </span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label">Status</span>
+
+              <span class="badge"
+                    [ngClass]="booking.payment.is_successful ? 'badge-success' : 'badge-danger'">
+
+                {{booking.payment.is_successful ? 'Successful' : 'Failed'}}
+
+              </span>
+
+            </div>
+
+            <div class="info-item">
+              <span class="info-label">Date</span>
+              <span class="info-value">
+                {{booking.payment.created_at | date:'dd/MM/yyyy HH:mm'}}
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="detail-sidebar">
+
+      <!-- PAY -->
+      <div class="card"
+           *ngIf="booking.status === 'pending' && !booking.payment && !paymentSuccess">
+
+        <div class="card-header">
+          <h3><i class="bi bi-wallet2"></i> Pay now</h3>
+        </div>
+
+        <div class="card-body">
+
+          <div class="form-group">
+            <label class="form-label">Payment method</label>
+
+            <select class="form-control" [(ngModel)]="paymentMethod">
+              <option value="wire">Bank transfer</option>
+              <option value="paypal">PayPal</option>
+              <option value="stripe">Card (Stripe)</option>
+            </select>
+
+          </div>
+
+          <div class="pay-total">
+            <span>Amount due</span>
+            <strong>
+              {{booking.total_price | currency:'XAF':'symbol':'1.0-0'}}
+            </strong>
+          </div>
+
+          <button class="btn btn-primary w-full mt-12"
+                  (click)="pay()"
+                  [disabled]="payLoading">
+
+            <span *ngIf="payLoading" class="spinner-sm"></span>
+            Confirm payment
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="card payment-success" *ngIf="paymentSuccess">
+
+        <div class="card-body text-center">
+
+          <div class="success-icon">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+
+          <h3>Payment successful!</h3>
+          <p>Your booking is confirmed.</p>
+
+        </div>
+
+      </div>
+
+      <!-- CANCEL -->
+      <div class="card mt-16"
+           *ngIf="booking.status === 'pending' || booking.status === 'confirmed'">
+
+        <div class="card-body">
+
+          <button class="btn btn-danger w-full"
+                  (click)="showCancelModal = true">
+
+            <i class="bi bi-x-circle"></i>
+            Cancel booking
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- ADMIN STATUS -->
+      <div class="card mt-16" *ngIf="auth.isAdmin">
+
+        <div class="card-header">
+          <h3><i class="bi bi-gear"></i> Update status</h3>
+        </div>
+
+        <div class="card-body">
+
+          <div class="form-group">
+
+            <select class="form-control" [(ngModel)]="newStatus">
+
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="refunded">Refunded</option>
+
+            </select>
+
+          </div>
+
+          <button class="btn btn-outline w-full"
+                  (click)="updateStatus()">
+
+            Update status
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</ng-container>
+
+<!-- CANCEL MODAL -->
+<app-confirm-modal *ngIf="showCancelModal"
+  title="Cancel booking"
+  message="Are you sure you want to cancel this booking? This action may be irreversible."
+  confirmLabel="Yes, cancel"
+  [danger]="true"
+  [loading]="cancelLoading"
+  (confirmed)="cancel()"
+  (cancelled)="showCancelModal = false" />

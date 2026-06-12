@@ -1,0 +1,186 @@
+<div class="page-header">
+
+  <div>
+    <h1>
+      <i class="bi bi-ticket-perforated"></i>
+      Bookings
+    </h1>
+    <p>{{bookings.length}} booking(s)</p>
+  </div>
+
+</div>
+
+<!-- Tabs -->
+<div class="tab-nav">
+
+  <button class="tab-btn"
+          [class.active]="activeTab === 'all'"
+          (click)="setTab('all')">
+
+    All
+
+  </button>
+
+  <button class="tab-btn"
+          [class.active]="activeTab === 'upcoming'"
+          (click)="setTab('upcoming')">
+
+    Upcoming
+
+  </button>
+
+  <button class="tab-btn"
+          [class.active]="activeTab === 'past'"
+          (click)="setTab('past')">
+
+    Past
+
+  </button>
+
+</div>
+
+<!-- Filters -->
+<div class="filters-bar" *ngIf="activeTab === 'all'">
+
+  <select class="form-control"
+          [(ngModel)]="statusFilter"
+          (change)="loadBookings()">
+
+    <option value="">All statuses</option>
+    <option value="pending">Pending</option>
+    <option value="confirmed">Confirmed</option>
+    <option value="completed">Completed</option>
+    <option value="cancelled">Cancelled</option>
+    <option value="refunded">Refunded</option>
+
+  </select>
+
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" *ngIf="loading">
+  <div class="spinner"></div>
+</div>
+
+<!-- TABLE -->
+<div class="card" *ngIf="!loading && bookings.length > 0">
+
+  <div class="table-wrapper">
+
+    <table class="data-table">
+
+      <thead>
+
+        <tr>
+          <th>Reference</th>
+          <th>Activity</th>
+          <th>City</th>
+          <th>Date</th>
+          <th>Travelers</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let b of bookings">
+
+          <td>
+            <code class="ref-code">{{b.booking_reference}}</code>
+          </td>
+
+          <td class="act-cell">
+            <a [routerLink]="['/bookings', b.id]" class="act-link">
+              {{b.activity_title}}
+            </a>
+          </td>
+
+          <td>{{b.city_name}}</td>
+
+          <td>
+            {{b.schedule_date | date:'dd/MM/yyyy'}}
+            <br>
+            <small>{{b.schedule_start_time}}</small>
+          </td>
+
+          <td class="text-center">
+            {{b.number_of_travelers}}
+          </td>
+
+          <td class="price-cell">
+            {{b.total_price | currency:'XAF':'symbol':'1.0-0'}}
+          </td>
+
+          <td>
+            <span class="badge"
+                  [ngClass]="getStatusClass(b.status)">
+
+              {{b.status_display}}
+
+            </span>
+          </td>
+
+          <td>
+
+            <div class="row-actions">
+
+              <a [routerLink]="['/bookings', b.id]"
+                 class="btn btn-ghost btn-sm btn-icon"
+                 title="Details">
+
+                <i class="bi bi-eye"></i>
+
+              </a>
+
+              <button *ngIf="canCancel(b)"
+                      class="btn btn-ghost btn-sm"
+                      (click)="confirmCancel(b.id)"
+                      style="color: var(--bs-danger)">
+
+                Cancel
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+
+<!-- EMPTY -->
+<div class="empty-state" *ngIf="!loading && bookings.length === 0">
+
+  <div class="empty-icon">
+    <i class="bi bi-ticket-perforated"></i>
+  </div>
+
+  <h3>No bookings found</h3>
+
+  <p>No bookings available in this category.</p>
+
+  <a routerLink="/activities" class="btn btn-primary">
+    Explore activities
+  </a>
+
+</div>
+
+<!-- CANCEL MODAL -->
+<app-confirm-modal *ngIf="showCancelModal"
+  title="Cancel booking"
+  message="Are you sure you want to cancel this booking?"
+  confirmLabel="Cancel booking"
+  [danger]="true"
+  [loading]="cancelLoading"
+  (confirmed)="doCancel()"
+  (cancelled)="showCancelModal = false" />

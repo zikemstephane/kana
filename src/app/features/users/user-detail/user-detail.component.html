@@ -1,0 +1,124 @@
+
+<div class="loading-overlay" *ngIf="loading">
+  <div class="spinner"></div>
+</div>
+
+<ng-container *ngIf="user && !loading">
+
+  <div class="breadcrumbs">
+    <a routerLink="/users">Users</a>
+    <span class="sep">/</span>
+    <span>{{user.full_name || user.username}}</span>
+  </div>
+
+  <div class="user-header">
+
+    <div class="user-big-avatar">
+      {{initials(user)}}
+    </div>
+
+    <div class="user-header-info">
+
+      <h1>{{user.full_name || user.username}}</h1>
+
+      <p class="user-handle">
+        <i class="bi bi-person"></i> {{user.username}}
+      </p>
+
+      <div class="user-meta">
+
+        <span class="badge"
+          [ngClass]="user.role_name ? 'badge-primary' : 'badge-neutral'">
+
+          <i class="bi bi-shield"></i>
+          {{user.role_name || 'No role'}}
+        </span>
+
+        <span class="badge"
+          [ngClass]="user.is_active ? 'badge-success' : 'badge-error'">
+
+          <i class="bi"
+            [ngClass]="user.is_active ? 'bi-check-circle' : 'bi-x-circle'"></i>
+
+          {{user.is_active ? 'Active' : 'Inactive'}}
+        </span>
+
+      </div>
+
+    </div>
+  </div>
+
+  <div class="user-detail-grid">
+
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="bi bi-card-list"></i> Information</h3>
+      </div>
+
+      <div class="card-body">
+
+        <div class="info-item">
+          <span class="info-label">Email</span>
+          <span class="info-value">
+            <i class="bi bi-envelope"></i> {{user.email}}
+          </span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">First name</span>
+          <span class="info-value">{{user.first_name || '—'}}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Last name</span>
+          <span class="info-value">{{user.last_name || '—'}}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Joined</span>
+          <span class="info-value">
+            <i class="bi bi-calendar"></i>
+            {{user.date_joined | date:'dd/MM/yyyy'}}
+          </span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Last login</span>
+          <span class="info-value">
+            <i class="bi bi-clock"></i>
+            {{user.last_login ? (user.last_login | date:'dd/MM/yyyy HH:mm') : '—'}}
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card" *ngIf="user.profile">
+
+      <div class="card-header">
+        <h3><i class="bi bi-person-vcard"></i> Profile</h3>
+      </div>
+
+      <div class="card-body">
+
+        <div class="info-item">
+          <span class="info-label">Phone</span>
+          <span class="info-value">
+            <i class="bi bi-telephone"></i>
+            {{user.profile.phone || '—'}}
+          </span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Bio</span>
+          <span class="info-value">
+            {{user.profile.bio || '—'}}
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</ng-container>

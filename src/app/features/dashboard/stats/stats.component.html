@@ -1,0 +1,242 @@
+<div class="page-header">
+  <div>
+    <h1>
+      <i class="bi bi-bar-chart-line"></i>
+      Global Statistics
+    </h1>
+    <p>Overview of the Travel Management platform</p>
+  </div>
+</div>
+
+<div class="loading-overlay" *ngIf="loading">
+  <div class="spinner"></div>
+</div>
+
+<ng-container *ngIf="!loading">
+
+  <!-- KPI Grid -->
+  <div class="kpi-grid">
+    <a
+      *ngFor="let s of stats"
+      [routerLink]="s.route || null"
+      class="kpi-card"
+      [style.background]="s.color">
+
+      <div class="kpi-icon">
+        <i class="bi {{s.icon}}"></i>
+      </div>
+
+      <div class="kpi-value">{{s.value}}</div>
+      <div class="kpi-label">{{s.label}}</div>
+    </a>
+  </div>
+
+  <div class="section-grid">
+
+    <!-- Booking Funnel -->
+    <div class="card">
+
+      <div class="card-header">
+        <h3>
+          <i class="bi bi-ticket-perforated"></i>
+          Booking Funnel
+        </h3>
+      </div>
+
+      <div class="card-body">
+
+        <!-- tes funnel-row restent identiques -->
+
+        <div class="rate-chips">
+
+          <div class="rate-chip success">
+            <span class="rate-num">{{completionRate}}%</span>
+            <span class="rate-lbl">Completion Rate</span>
+          </div>
+
+          <div class="rate-chip error">
+            <span class="rate-num">{{cancellationRate}}%</span>
+            <span class="rate-lbl">Cancellation Rate</span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Reviews -->
+    <div class="card">
+
+      <div class="card-header">
+        <h3>
+          <i class="bi bi-star"></i>
+          Reviews
+        </h3>
+
+        <a routerLink="/reviews" class="btn btn-ghost btn-sm">
+          Manage
+          <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="card-body">
+
+        <div class="review-summary">
+
+          <div class="rs-stat">
+            <span class="rs-val">{{reviewsTotal}}</span>
+            <span class="rs-lbl">Total Reviews</span>
+          </div>
+
+          <div class="rs-stat warn">
+            <span class="rs-val">{{reviewsPending}}</span>
+            <span class="rs-lbl">Pending</span>
+          </div>
+
+          <div class="rs-stat success">
+            <span class="rs-val">{{reviewsTotal - reviewsPending}}</span>
+            <span class="rs-lbl">Approved</span>
+          </div>
+
+        </div>
+
+        <div *ngIf="pendingReviews.length > 0">
+
+          <h4 class="section-subtitle">
+            Latest Pending Reviews
+          </h4>
+
+          <div *ngFor="let r of pendingReviews"
+               class="pending-review-row">
+
+            <div class="pr-stars">
+              <span
+                *ngFor="let s of [1,2,3,4,5]"
+                class="star"
+                [class.filled]="s <= r.rating">
+                ★
+              </span>
+            </div>
+
+            <div class="pr-info">
+              <p class="pr-activity">
+                {{r.activity_title}}
+              </p>
+
+              <p class="pr-user">
+                By {{r.user_full_name || r.user_username}}
+              </p>
+            </div>
+
+            <a routerLink="/reviews"
+               class="btn btn-outline btn-sm">
+              Moderate
+            </a>
+
+          </div>
+
+        </div>
+
+        <div
+          class="empty-state small"
+          *ngIf="pendingReviews.length === 0">
+
+          <i class="bi bi-check-circle"></i>
+
+          <p>No pending reviews</p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Recent bookings -->
+  <div
+    class="card mt-24"
+    *ngIf="recentBookings.length > 0">
+
+    <div class="card-header">
+
+      <h3>
+        <i class="bi bi-clock-history"></i>
+        Recent Bookings
+      </h3>
+
+      <a
+        routerLink="/bookings"
+        class="btn btn-ghost btn-sm">
+
+        View All
+        <i class="bi bi-arrow-right"></i>
+
+      </a>
+
+    </div>
+
+    <div class="table-wrapper">
+
+      <table class="data-table">
+
+        <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Activity</th>
+          <th>Customer</th>
+          <th>Date</th>
+          <th>Travelers</th>
+          <th>Amount</th>
+          <th>Status</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr *ngFor="let b of recentBookings">
+
+          <td>
+            <code class="ref">
+              {{b.booking_reference}}
+            </code>
+          </td>
+
+          <td>{{b.activity_title}}</td>
+
+          <td>
+            {{b.user_full_name || b.user_username}}
+          </td>
+
+          <td>
+            {{b.schedule_date | date:'dd/MM/yy'}}
+          </td>
+
+          <td class="tc">
+            {{b.number_of_travelers}}
+          </td>
+
+          <td class="price-col">
+            {{b.total_price | currency:'XAF':'symbol':'1.0-0'}}
+          </td>
+
+          <td>
+            <span
+              class="badge"
+              [ngClass]="getBookingStatusClass(b.status)">
+              {{b.status_display}}
+            </span>
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</ng-container>

@@ -1,0 +1,190 @@
+<div class="page-header">
+
+  <div>
+    <h1>
+      <i class="bi bi-globe2"></i>
+      Destinations
+    </h1>
+    <p>Explore all destinations</p>
+  </div>
+
+  <div class="header-actions">
+
+    <a routerLink="/destinations/countries" class="btn btn-outline">
+      <i class="bi bi-flag"></i>
+      Countries
+    </a>
+
+    <a routerLink="/destinations/cities" class="btn btn-outline">
+      <i class="bi bi-building"></i>
+      Cities
+    </a>
+
+  </div>
+
+</div>
+
+<!-- Tabs -->
+<div class="tab-nav">
+
+  <button class="tab-btn"
+          [class.active]="activeTab === 'cities'"
+          (click)="setTab('cities')">
+
+    <i class="bi bi-building"></i>
+    Cities
+
+  </button>
+
+  <button class="tab-btn"
+          [class.active]="activeTab === 'tourism'"
+          (click)="setTab('tourism')">
+
+    <i class="bi bi-geo-alt"></i>
+    Tourist destinations
+
+  </button>
+
+</div>
+
+<!-- Filters -->
+<div class="filters-bar">
+
+  <input class="form-control search-input"
+         [(ngModel)]="search"
+         placeholder="Search..."
+         (keyup.enter)="load()">
+
+  <button class="btn btn-outline btn-sm" (click)="load()">
+
+    <i class="bi bi-search"></i>
+    Search
+
+  </button>
+
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" *ngIf="loading">
+  <div class="spinner"></div>
+</div>
+
+<!-- CITIES -->
+<div class="dest-grid"
+     *ngIf="!loading && activeTab === 'cities' && cities.length > 0">
+
+  <div class="dest-card" *ngFor="let c of cities">
+
+    <div class="dest-card-img">
+
+      <img *ngIf="c.thumbnail_url"
+           [src]="c.thumbnail_url"
+           [alt]="c.name">
+
+      <span *ngIf="!c.thumbnail_url">
+        <i class="bi bi-building"></i>
+      </span>
+
+    </div>
+
+    <div class="dest-card-body">
+
+      <h3>{{c.name}}</h3>
+
+      <p class="dest-country">
+        <i class="bi bi-flag"></i>
+        {{c.country_name}}
+      </p>
+
+      <p class="dest-desc" *ngIf="c.description">
+        {{c.description.slice(0, 100)}}
+        {{c.description.length > 100 ? '...' : ''}}
+      </p>
+
+      <div class="dest-stats">
+
+        <span>
+          <i class="bi bi-compass"></i>
+          {{c.activities_count}} activities
+        </span>
+
+        <span *ngIf="c.latitude">
+          <i class="bi bi-geo"></i>
+          {{c.latitude | number:'1.2-2'}},
+          {{c.longitude | number:'1.2-2'}}
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- TOURISM -->
+<div class="dest-grid"
+     *ngIf="!loading && activeTab === 'tourism' && tourismDests.length > 0">
+
+  <div class="dest-card" *ngFor="let d of tourismDests">
+
+    <div class="dest-card-img">
+
+      <img *ngIf="d.image_url"
+           [src]="d.image_url"
+           [alt]="d.name">
+
+      <span *ngIf="!d.image_url">
+        <i class="bi bi-geo-alt"></i>
+      </span>
+
+    </div>
+
+    <div class="dest-card-body">
+
+      <h3>{{d.name}}</h3>
+
+      <p class="dest-country">
+        <i class="bi bi-building"></i>
+        {{d.city}}
+      </p>
+
+      <p class="dest-desc" *ngIf="d.description">
+        {{d.description.slice(0, 100)}}
+        {{d.description.length > 100 ? '...' : ''}}
+      </p>
+
+      <div class="dest-stats">
+
+        <span>
+          <i class="bi bi-hospitality"></i>
+          {{d.hotels_count}} hotels
+        </span>
+
+        <span>
+          <i class="bi bi-star-fill"></i>
+          {{d.average_rating | number:'1.1-1'}}
+          ({{d.reviews_count}} reviews)
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- EMPTY -->
+<div class="empty-state"
+     *ngIf="!loading &&
+            ((activeTab === 'cities' && cities.length === 0) ||
+             (activeTab === 'tourism' && tourismDests.length === 0))">
+
+  <div class="empty-icon">
+    <i class="bi bi-globe2"></i>
+  </div>
+
+  <h3>No destinations found</h3>
+
+</div>

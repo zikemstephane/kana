@@ -1,0 +1,218 @@
+<div class="page-header">
+  <div>
+    <h1>
+      <i class="bi bi-grid-3x3-gap"></i>
+      Activities
+    </h1>
+    <p>{{activities.length}} result(s) found</p>
+  </div>
+
+  <a routerLink="/activities/new"
+     class="btn btn-primary"
+     *ngIf="auth.isAdmin || auth.isGuide">
+
+    <i class="bi bi-plus-circle"></i>
+    New activity
+
+  </a>
+</div>
+
+<!-- Filters -->
+<div class="filters-bar">
+
+  <input class="form-control search-input"
+         [(ngModel)]="filters.search"
+         placeholder="Search..."
+         (keyup.enter)="loadActivities()">
+
+  <select class="form-control"
+          [(ngModel)]="filters.category"
+          (change)="loadActivities()">
+
+    <option value="">All categories</option>
+    <option *ngFor="let c of categories" [value]="c.slug">
+      {{c.name}}
+    </option>
+
+  </select>
+
+  <select class="form-control"
+          [(ngModel)]="filters.city"
+          (change)="loadActivities()">
+
+    <option value="">All cities</option>
+    <option *ngFor="let c of cities" [value]="c.slug">
+      {{c.name}}
+    </option>
+
+  </select>
+
+  <input class="form-control"
+         [(ngModel)]="filters.min_price"
+         placeholder="Min price"
+         type="number"
+         style="max-width:110px">
+
+  <input class="form-control"
+         [(ngModel)]="filters.max_price"
+         placeholder="Max price"
+         type="number"
+         style="max-width:110px">
+
+  <select class="form-control"
+          [(ngModel)]="filters.ordering"
+          (change)="loadActivities()">
+
+    <option value="">Sort by...</option>
+    <option value="base_price">Price ↑</option>
+    <option value="-base_price">Price ↓</option>
+    <option value="-cached_rating">Top rated</option>
+    <option value="-created_at">Newest</option>
+    <option value="duration_hours">Duration ↑</option>
+
+  </select>
+
+  <button class="btn btn-outline btn-sm" (click)="loadActivities()">
+    <i class="bi bi-search"></i>
+    Filter
+  </button>
+
+  <button class="btn btn-ghost btn-sm" (click)="resetFilters()">
+    <i class="bi bi-x-circle"></i>
+    Reset
+  </button>
+
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" *ngIf="loading">
+  <div class="spinner"></div>
+</div>
+
+<!-- Grid -->
+<div class="activity-grid" *ngIf="!loading && activities.length > 0">
+
+  <div class="activity-card" *ngFor="let a of activities">
+
+    <div class="activity-card-img">
+
+      <img *ngIf="a.cover_image"
+           [src]="a.cover_image"
+           [alt]="a.title">
+
+      <span *ngIf="!a.cover_image">
+        <i class="bi bi-image"></i>
+      </span>
+
+    </div>
+
+    <div class="activity-card-body">
+
+      <div class="activity-card-title">
+        {{a.title}}
+      </div>
+
+      <div class="activity-card-meta">
+        <span>
+          <i class="bi bi-geo-alt"></i>
+          {{a.city_name}}, {{a.country_name}}
+        </span>
+
+        <span>
+          <i class="bi bi-clock"></i>
+          {{a.duration_hours}}h
+        </span>
+      </div>
+
+      <div class="card-categories">
+        <span *ngFor="let c of a.categories"
+              class="badge badge-primary">
+          {{c.name}}
+        </span>
+      </div>
+
+      <div class="activity-card-footer">
+
+        <div>
+
+          <div class="activity-price">
+            {{a.base_price | currency:'XAF':'symbol':'1.0-0'}}
+            <span>/person</span>
+          </div>
+
+          <div class="rating-row">
+            <app-star-rating [rating]="a.average_rating"></app-star-rating>
+            <span class="rating-val">{{a.average_rating | number:'1.1-1'}}</span>
+          </div>
+
+        </div>
+
+        <div class="card-actions">
+
+          <a [routerLink]="['/activities', a.slug]"
+             class="btn btn-primary btn-sm">
+
+            <i class="bi bi-eye"></i>
+            View
+
+          </a>
+
+          <ng-container *ngIf="canEdit(a)">
+
+            <a [routerLink]="['/activities', a.slug, 'edit']"
+               class="btn btn-outline btn-sm">
+
+              <i class="bi bi-pencil"></i>
+
+            </a>
+
+            <button class="btn btn-ghost btn-sm"
+                    (click)="confirmDelete(a.slug)">
+
+              <i class="bi bi-trash"></i>
+
+            </button>
+
+          </ng-container>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Empty -->
+<div class="empty-state" *ngIf="!loading && activities.length === 0">
+
+  <div class="empty-icon">
+    <i class="bi bi-emoji-frown"></i>
+  </div>
+
+  <h3>No activities found</h3>
+
+  <p>Try adjusting your filters or create a new activity.</p>
+
+  <a routerLink="/activities/new"
+     class="btn btn-primary"
+     *ngIf="auth.isAdmin || auth.isGuide">
+
+    <i class="bi bi-plus-circle"></i>
+    Create activity
+
+  </a>
+
+</div>
+
+<!-- Confirm delete modal -->
+<app-confirm-modal *ngIf="showDeleteModal"
+  title="Delete activity"
+  message="Are you sure you want to delete this activity? This action cannot be undone."
+  confirmLabel="Delete"
+  [danger]="true"
+  [loading]="deleteLoading"
+  (confirmed)="doDelete()"
+  (cancelled)="showDeleteModal = false" />
