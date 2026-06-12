@@ -28,8 +28,8 @@ DEBUG = True
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
+    "kana-sl1x.onrender.com",
 ]
-
 
 # Application definition
 
